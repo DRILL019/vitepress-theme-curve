@@ -1,0 +1,21 @@
+/* 小赖字体子集：首页的 Drill's Logbook / Note 和加载页共用的「你好，欢迎来到Drill的客栈」 */
+@font-face {
+  font-family: "Title Xiaolai";
+  font-display: swap;
+  src: url("/fonts/title-anim.woff2") format("woff2");
+}
+
+html,
+body,
+#app {
+  font-family: var(--main-font-family) !important;
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 1rem;
+  font-style: normal;
+  color: var(--main-font-color);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
