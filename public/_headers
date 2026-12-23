@@ -1,0 +1,5 @@
+/redirect
+  X-Robots-Tag: noindex, nofollow
+
+/blogroll/*
+  X-Robots-Tag: noindex, nofollow

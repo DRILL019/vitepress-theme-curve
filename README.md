@@ -100,11 +100,10 @@ vitepress-theme-curve/
 ├── pages/                      # 固定页面（关于、归档、分类、标签、友链、隐私……）
 ├── page/                       # 首页分页路由（/page/2 … /page/N）
 ├── public/                     # 静态资源，原样拷贝到产物根目录
-├── api/status.ts               # Vercel Serverless：GET /api/status
 ├── functions/api/status.ts     # Cloudflare Pages Functions：GET /api/status
 ├── index.md                    # 首页（layout: home）
 ├── page.md                     # /page → 首页的跳转壳（另有 page/index.md、page/1.md、pages/index.md 同源）
-└── vercel.json                 # Vercel 部署配置
+└── vercel.json                 # 禁止 Vercel 自动部署
 ```
 
 ## 写文章
@@ -243,20 +242,12 @@ VITE_BETTER_STACK_STATUS_PAGE_URL=
 
 ## 部署
 
-构建产物默认输出到 `.vitepress/dist`。
+本站由 Cloudflare Pages 连接 GitHub 仓库，生产分支为 `master`。提交文章或图片后会自动构建发布。
 
-**Vercel** —— 配置见 [`vercel.json`](vercel.json)，包含 `cleanUrls`、`outputDirectory` 以及 `/redirect` 内部重写；API 路由由 `api/status.ts` 提供。请在项目设置中配置 `BETTER_STACK_API_TOKEN`。
-
-```bash
-pnpm build
-pnpm deploy:vercel
-```
-
-**Cloudflare Pages** —— 构建命令 `pnpm build`，输出目录 `.vitepress/dist`。仓库内的 `functions/api/status.ts` 按 Cloudflare Pages Functions 的目录约定组织（导出 `onRequestGet`、从 `context.env` 读 Token），上传至 Cloudflare 后会被识别为 `GET /api/status`；请在该平台的环境变量中配置 `BETTER_STACK_API_TOKEN`。（该路径未在本仓库的配置文件中声明，部署后需自行验证。）
-
-**GitHub Pages** —— 工作流见 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)：推送 `master` 分支或手动触发，使用 pnpm 9 + Node 22 构建并发布 `.vitepress/dist`。注意 Pages 属于纯静态托管，**不提供 `/api/status`**，状态徽标会落到错误态。
-
-**任意静态服务器** —— 把 `.vitepress/dist` 目录上传即可。因为开启了 `cleanUrls`，请确保服务器对无扩展名路径做回退到对应 `.html` 的重写。
+- 根目录为仓库根目录，构建命令为 `pnpm build`，输出目录为 `.vitepress/dist`。
+- `functions/api/status.ts` 提供 `GET /api/status`。如需显示监控状态，在 Cloudflare Pages 中设置密钥 `BETTER_STACK_API_TOKEN`。
+- `public/_headers` 为跳转页和友链资料添加禁止索引的响应头。
+- `vercel.json` 仅用于关闭旧 Git 集成的自动部署。
 
 ## 可用命令
 
@@ -267,7 +258,6 @@ pnpm deploy:vercel
 | `pnpm preview` | 预览构建产物 |
 | `pnpm lint` | ESLint 检查并自动修复（`.js/.jsx/.cjs/.mjs/.vue`，**不含点目录**） |
 | `pnpm format` | Prettier 格式化当前目录（`.prettierignore` 已排除 `dist`、锁文件与生成的 `*.d.ts`） |
-| `pnpm deploy:vercel` | 通过 Vercel CLI 部署 |
 | `npx tsc --noEmit` | TypeScript 类型检查（**不覆盖 `.vue`**，见下） |
 
 ## 已知问题
